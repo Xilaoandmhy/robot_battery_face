@@ -10,3 +10,91 @@
 ## 実行例
 
 ![バッテリー残量が100%から0%まで5%ずつ減り、ロボットの表情と色が変わる様子](docs/battery_demo.gif)
+
+## 動作環境
+
+- Ubuntu 24.04 LTS
+- ROS 2 Jazzy Jalisco
+- Python 3.12
+
+ロボット全体を表示するには、端末の大きさを横34列以上、縦13行以上にしてください。
+これより小さい端末では、バッテリー残量などを1行で表示します。
+
+## インストール方法
+
+あらかじめ[ROS 2 Jazzy の公式手順](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html)に従って、ROS-Base または Desktop をインストールしてください。
+以下のコマンドは Bash で実行します。先頭の `$` は入力不要です。
+
+Git または `colcon` が未インストールの場合は、次のコマンドで両方をそろえます。
+
+```console
+$ sudo apt update
+$ sudo apt install git python3-colcon-common-extensions
+```
+
+リポジトリを `~/ros2_ws/src` にクローンし、ワークスペースのルートでパッケージをビルドします。
+
+```console
+$ source /opt/ros/jazzy/setup.bash
+$ mkdir -p ~/ros2_ws/src
+$ cd ~/ros2_ws/src
+$ git clone https://github.com/Xilaoandmhy/robot_battery_face.git
+$ cd ~/ros2_ws
+$ colcon build --packages-select robot_battery_face
+$ source install/setup.bash
+```
+
+次のコマンドで `battery_face` が表示されれば、インストールは完了です。
+
+```console
+$ ros2 pkg executables robot_battery_face
+robot_battery_face battery_face
+```
+
+新しい端末でこのパッケージを使うときは、次のコマンドでワークスペースの環境設定を読み込みます。
+
+```console
+$ source ~/ros2_ws/install/setup.bash
+```
+
+## 使用方法
+
+端末を2つ開きます。実機がなくても、端末からバッテリー残量を送って動作を確認できます。
+
+### 端末1でノードを起動する
+
+```console
+$ source ~/ros2_ws/install/setup.bash
+$ ros2 run robot_battery_face battery_face
+```
+
+起動直後はメッセージを待ちます。最初の値を受信すると、ロボットが表示されます。
+
+### 端末2からバッテリー残量を送る
+
+まず、80%の残量を表す値 `80` を1回送信します。
+
+```console
+$ source ~/ros2_ws/install/setup.bash
+$ ros2 topic pub --once /battery_percent std_msgs/msg/Int16 "{data: 80}"
+```
+
+端末1に緑色のロボットと「元気満々」が表示されます。次に、端末2で `data` を `10` に変えて送信します。
+
+```console
+$ ros2 topic pub --once /battery_percent std_msgs/msg/Int16 "{data: 10}"
+```
+
+端末1のロボットが赤色に変わり、「ご飯ちょうだい」と表示されます。
+終了するには、端末1で `Ctrl+C` を押します。
+
+## ノード・トピック
+
+`battery_face` ノードは、バッテリー残量を受信するたびに、端末上のロボットの表情、色、残量ゲージを更新します。
+
+| トピック名 | 通信方向 | メッセージ型 | `data` の内容 |
+| --- | --- | --- | --- |
+| `/battery_percent` | 購読（Subscribe） | `std_msgs/msg/Int16` | バッテリー残量（0〜100の整数、単位は `%`） |
+
+範囲外の値を受信すると、ゲージが `?` に変わり、受信した値とともにエラーを表示します。例えば、`999` を送ると `ERR 999` と表示されます。
+次に0〜100の値を受信すると、通常の表示に戻ります。
