@@ -98,3 +98,47 @@ $ ros2 topic pub --once /battery_percent std_msgs/msg/Int16 "{data: 10}"
 
 範囲外の値を受信すると、ゲージが `?` に変わり、受信した値とともにエラーを表示します。例えば、`999` を送ると `ERR 999` と表示されます。
 次に0〜100の値を受信すると、通常の表示に戻ります。
+
+## バッテリー残量と表情
+
+胸のゲージは20目盛りで、1目盛りが残量の5%に相当します。例えば、残量が10%のときは2目盛りが点灯します。
+
+| バッテリー残量 | 表情 | 表示色 | セリフ |
+| --- | --- | --- | --- |
+| 80〜100% | `(^▽^)` | 🟢 緑 | 元気満々 |
+| 50〜79% | `(0▽0)` | 🔵 シアン | 普通 |
+| 20〜49% | `(-_-)` | 🟡 黄 | 疲れた |
+| 1〜19% | `(T_T)` | 🔴 赤 | ご飯ちょうだい |
+| 0% | `(X_X)` | 🔴 赤 | 死ぬ |
+| 0%未満または100%を超える値 | `(?_?)` | 🟣 マゼンタ | なにこれ |
+
+## テスト
+
+単体テストでは、表情と色が切り替わる境界値、ゲージの目盛り数、範囲外の値に対する表示を確認します。
+
+通信テストでは、`ros2 run` で `battery_face` ノードを起動し、テスト用のトピックに `10`、`999`、`80` の順で値を送信します。
+端末の同じ位置で表示が「ご飯ちょうだい」→「なにこれ」→「元気満々」と切り替わることを確認します。
+
+テストに必要なパッケージをインストールします。
+
+```console
+$ sudo apt update
+$ sudo apt install python3-pytest ros-jazzy-ros2run ros-jazzy-ament-copyright ros-jazzy-ament-flake8 ros-jazzy-ament-pep257
+```
+
+「インストール方法」に従ってビルドした後、次のコマンドを実行します。
+
+```console
+$ cd ~/ros2_ws
+$ source install/setup.bash
+$ colcon test --packages-select robot_battery_face --return-code-on-test-failure
+$ colcon test-result --test-result-base build/robot_battery_face --verbose
+```
+
+著作権表示とライセンス、コードの書式、docstring のチェックを含む全24件のテストに合格すると、次のように表示されます。
+
+```text
+Summary: 24 tests, 0 errors, 0 failures, 0 skipped
+```
+
+プッシュ時とプルリクエスト時のテスト結果は、[GitHub Actions](https://github.com/Xilaoandmhy/robot_battery_face/actions/workflows/ros2-ci.yml) で確認できます。
