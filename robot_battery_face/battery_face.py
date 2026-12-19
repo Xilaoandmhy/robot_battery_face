@@ -31,14 +31,44 @@ def face_for(level):
     return '死ぬ (X_X)'
 
 
+def draw_robot(level):
+    """Draw the face and a twenty-cell battery gauge on the robot's chest."""
+    status, expression = face_for(level).split()
+    # Use single-column eyes so the full-width zeros fit the terminal frame.
+    left, mouth, right = expression[1:-1].replace('０', '0')
+    if 0 <= level <= 100:
+        filled = level // 5
+        bar = '█' * filled + '░' * (20 - filled)
+        reading = f'{level}%'
+    else:
+        bar = '?' * 20
+        reading = f'ERR {level}'
+
+    # Each Japanese character in the status occupies two terminal columns.
+    padding = ' ' * (17 - len(status))
+    return (
+        '                 ●\n'
+        '                 │\n'
+        '         ╭───────┴───────╮\n'
+        f'      ╭──┤    {left}     {right}    ├──╮\n'
+        f'      ╰──┤       {mouth}       ├──╯\n'
+        '         ╰─────┬───┬─────╯\n'
+        '  ╭──┬─────────┴───┴─────────┬──╮\n'
+        f'  │  │ {bar[:10]} {bar[10:]} │  │\n'
+        f'  ╰──┤{reading:^23}├──╯\n'
+        '     ╰────┬────┬───┬────┬────╯\n'
+        '          ╰────╯   ╰────╯\n'
+        f'{padding}{status}'
+    )
+
+
 def main(args=None):
-    """Listen for battery readings and log each percentage."""
+    """Display a robot for each battery reading."""
     rclpy.init(args=args)
     node = rclpy.create_node('battery_face')
 
     def show_battery(msg):
-        face = face_for(msg.data)
-        node.get_logger().info(f'Battery: {msg.data}%  {face}')
+        node.get_logger().info(f'\n{draw_robot(msg.data)}')
 
     node.create_subscription(Int16, 'battery_percent', show_battery, 10)
     try:
