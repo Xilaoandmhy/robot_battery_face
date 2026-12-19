@@ -12,6 +12,11 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+
+import os
+import shutil
+import sys
+
 import rclpy
 from std_msgs.msg import Int16
 
@@ -62,13 +67,50 @@ def draw_robot(level):
     )
 
 
+def battery_color(level):
+    """Return the ANSI foreground color for this reading."""
+    if level < 0 or level > 100:
+        return '\033[95m'  # Magenta
+    if level >= 80:
+        return '\033[92m'  # Green
+    if level >= 50:
+        return '\033[96m'  # Cyan
+    if level >= 20:
+        return '\033[93m'  # Yellow
+    return '\033[91m'  # Red
+
+
 def main(args=None):
     """Display a robot for each battery reading."""
     rclpy.init(args=args)
     node = rclpy.create_node('battery_face')
 
+    interactive = sys.stdout.isatty() and os.getenv('TERM') != 'dumb'
+    previous_lines = 0
+
     def show_battery(msg):
-        node.get_logger().info(f'\n{draw_robot(msg.data)}')
+        nonlocal previous_lines
+        level = msg.data
+        robot = draw_robot(level)
+        if not interactive:
+            node.get_logger().info(f'\n{robot}')
+            return
+
+        columns, rows = shutil.get_terminal_size()
+        lines = robot.splitlines()
+        if columns <= 33 or rows <= len(lines):
+            # Leave room for the cursor and avoid wrapping the robot.
+            reading = f'{level}%' if 0 <= level <= 100 else f'ERR {level}'
+            compact = f'{reading} {face_for(level)}'
+            lines = [compact if columns >= 30 else reading[:max(1, columns - 1)]]
+
+        # Move back to our first line, leaving earlier terminal output intact.
+        cursor = f'\033[{previous_lines}F' if previous_lines == len(lines) else ''
+        color = '' if os.getenv('NO_COLOR') else battery_color(level)
+        reset = '\033[0m' if color else ''
+        frame = '\n'.join('\033[2K' + line for line in lines)
+        print(f'{cursor}{color}{frame}{reset}', flush=True)
+        previous_lines = len(lines)
 
     node.create_subscription(Int16, 'battery_percent', show_battery, 10)
     try:
