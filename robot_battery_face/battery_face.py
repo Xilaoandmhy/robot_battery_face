@@ -16,13 +16,29 @@ import rclpy
 from std_msgs.msg import Int16
 
 
+def face_for(level):
+    """Choose a face for an integer battery percentage."""
+    if level < 0 or level > 100:
+        return 'なにこれ (?_?)'
+    if level >= 80:
+        return '元気満々 (^▽^)'
+    if level >= 50:
+        return '普通 (０▽０)'
+    if level >= 20:
+        return '疲れた (-_-)'
+    if level > 0:
+        return 'ご飯ちょうだい (T_T)'
+    return '死ぬ (X_X)'
+
+
 def main(args=None):
     """Listen for battery readings and log each percentage."""
     rclpy.init(args=args)
     node = rclpy.create_node('battery_face')
 
     def show_battery(msg):
-        node.get_logger().info(f'Battery: {msg.data}%')
+        face = face_for(msg.data)
+        node.get_logger().info(f'Battery: {msg.data}%  {face}')
 
     node.create_subscription(Int16, 'battery_percent', show_battery, 10)
     try:
