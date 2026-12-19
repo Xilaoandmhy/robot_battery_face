@@ -1,0 +1,52 @@
+# Copyright 2026 Xilao
+# SPDX-License-Identifier: Apache-2.0
+
+name: ROS 2 tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Ubuntu 24.04 / ROS 2 Jazzy
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base-noble
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out the package
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: src/robot_battery_face
+          persist-credentials: false
+
+      - name: Install test dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            python3-pytest ros-jazzy-ros2run \
+            ros-jazzy-ament-copyright ros-jazzy-ament-flake8 ros-jazzy-ament-pep257
+
+      - name: Build robot_battery_face
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon build --packages-select robot_battery_face
+
+      - name: Run unit and ROS 2 communication tests
+        run: |
+          source install/setup.bash
+          colcon test --packages-select robot_battery_face \
+            --return-code-on-test-failure --event-handlers console_direct+
+
+      - name: Show test results
+        if: always()
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon test-result --test-result-base build/robot_battery_face --verbose
