@@ -38,6 +38,7 @@ setup(
     },
     entry_points={
         'console_scripts': [
+            'battery_face = robot_battery_face.battery_face:main',
         ],
     },
 )
