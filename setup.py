@@ -12,6 +12,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+#
+# Modified for robot_battery_face: Set package metadata and register the battery_face executable.
 from setuptools import find_packages, setup
 
 package_name = 'robot_battery_face'

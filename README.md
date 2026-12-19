@@ -142,3 +142,16 @@ Summary: 24 tests, 0 errors, 0 failures, 0 skipped
 ```
 
 プッシュ時とプルリクエスト時のテスト結果は、[GitHub Actions](https://github.com/Xilaoandmhy/robot_battery_face/actions/workflows/ros2-ci.yml) で確認できます。
+
+## ライセンス
+
+Copyright 2026 Xilao
+
+本パッケージは [Apache License 2.0](LICENSE)（`Apache-2.0`）のもとで配布しています。
+ROS 2 のテンプレートに由来するコードの著作権表示は、各ファイルの冒頭に記載しています。
+
+## 謝辞
+
+- パッケージのひな形には、`ros2 pkg create` が生成する [ROS 2 Jazzy の `ament_python` テンプレート](https://github.com/ros2/ros2cli/tree/jazzy/ros2pkg/ros2pkg/resource/ament_python)を使用しました。`test_copyright.py`、`test_flake8.py`、`test_pep257.py` は Open Source Robotics Foundation, Inc. のテストをもとにしています。
+- 実行例の GIF は、`battery_face` ノードの端末出力を [agg](https://github.com/asciinema/agg) で変換して作成しました。
+- ノードの表示処理、テストコード、GitHub Actions の設定、README の作成には、生成 AI（OpenAI Codex）を使用しました。
