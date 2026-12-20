@@ -154,4 +154,13 @@ ROS 2 のテンプレートに由来するコードの著作権表示は、各�
 
 - パッケージのひな形には、`ros2 pkg create` が生成する [ROS 2 Jazzy の `ament_python` テンプレート](https://github.com/ros2/ros2cli/tree/jazzy/ros2pkg/ros2pkg/resource/ament_python)を使用しました。`test_copyright.py`、`test_flake8.py`、`test_pep257.py` は Open Source Robotics Foundation, Inc. のテストをもとにしています。
 - 実行例の GIF は、`battery_face` ノードの端末出力を [agg](https://github.com/asciinema/agg) で変換して作成しました。
-- ノードの表示処理、テストコード、GitHub Actions の設定、README の作成には、生成 AI（OpenAI Codex）を使用しました。
+
+### 生成AIの利用について
+
+本パッケージの開発には、生成AI（ChatGPT、OpenAI Codex）を利用しました。
+
+- 仮想ロボットの描画処理や色の変更はCodexの支援を受けて実装しました。
+- テストコードのレビューおよび修正にCodexを利用しました。
+- GitHub Actionsの設定ファイルの動作確認にCodexの支援を受けました。
+- 著作権表示およびライセンスに関する確認と修正にCodexを利用しました。
+- READMEの日本語翻訳（原文中国語）およびMarkdownの整形にCodexを利用しました。
